@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useRfq } from "@/lib/rfq-store";
 import { cn } from "@/lib/utils";
+import { LiveRegion } from "@/components/a11y/LiveRegion";
+import { SITE } from "@/lib/site";
 
 type Mode = "volume" | "bags" | "epoxy";
 
@@ -10,7 +12,7 @@ function printSummary(title: string, lines: string[]) {
   if (!w) return;
   const body = lines.map((l) => `<li>${l}</li>`).join("");
   w.document.write(
-    `<!doctype html><html><head><title>${title}</title><style>body{font-family:sans-serif;padding:40px;color:#0f172a}h1{color:#059669;font-size:22px}</style></head><body><h1>${title}</h1><p>Oxilar Bangladesh · Independent manufacturer · +88 0196-0198313 · www.oxilarbd.com</p><ul>${body}</ul><p>Estimates only. Confirm with a trial mix and the current TDS.</p></body></html>`,
+    `<!doctype html><html><head><title>${title}</title><style>body{font-family:sans-serif;padding:40px;color:#0f172a}h1{color:#059669;font-size:22px}</style></head><body><h1>${title}</h1><p>Oxilar Bangladesh · Independent manufacturer · ${SITE.phoneDisplay} · ${SITE.web}</p><ul>${body}</ul><p>Estimates only. Confirm with a trial mix and the current TDS.</p></body></html>`,
   );
   w.document.close();
   w.focus();
@@ -45,12 +47,13 @@ export function CalculatorSuite() {
       const litres = m3 * dose;
       return {
         litres,
+        summary: `Admixture ${litres.toFixed(1)} litres for ${m3.toFixed(2)} cubic metres`,
         lines: [
           `Length ${L} m × width ${W} m × thickness ${T} mm`,
           `Concrete volume ${m3.toFixed(2)} m³`,
           `Dose ${dose} L per m³`,
           `Admixture ${litres.toFixed(1)} L`,
-          `4L pails ${Math.ceil(litres / 4)} · 20L pails ${Math.ceil(litres / 20)} · 200L drums ${(litres / 200).toFixed(2)}`,
+          `1L ${Math.ceil(litres)} · 5L ${Math.ceil(litres / 5)} · 10L ${Math.ceil(litres / 10)} · 20L ${Math.ceil(litres / 20)} · 200L ${(litres / 200).toFixed(2)}`,
         ],
       };
     }
@@ -58,11 +61,12 @@ export function CalculatorSuite() {
       const litres = (bags * ml) / 1000;
       return {
         litres,
+        summary: `${litres.toFixed(2)} litres for ${bags} bags at ${ml} ml per bag`,
         lines: [
           `${bags} bags × ${ml} ml`,
           `Total ${(bags * ml).toLocaleString()} ml`,
           `Volume ${litres.toFixed(2)} L`,
-          `20L pails ${Math.ceil(litres / 20)} · drums ${(litres / 200).toFixed(2)}`,
+          `5L ${Math.ceil(litres / 5)} · 20L ${Math.ceil(litres / 20)} · 200L ${(litres / 200).toFixed(2)}`,
         ],
       };
     }
@@ -70,20 +74,37 @@ export function CalculatorSuite() {
     const litres = m2 * (micron / 400) * 0.4;
     return {
       litres,
+      summary: `Coating ${litres.toFixed(1)} litres for ${area} square feet at ${micron} micron`,
       lines: [
         `${area} ft² = ${m2.toFixed(1)} m²`,
         `Film ${micron} micron (basis 0.40 L/m² at 400 micron)`,
         `Coating ${litres.toFixed(1)} L`,
-        `4L kits ${Math.ceil(litres / 4)} · 20L kits ${Math.ceil(litres / 20)}`,
+        `5L ${Math.ceil(litres / 5)} · 20L ${Math.ceil(litres / 20)}`,
       ],
     };
   }, [mode, L, W, T, dose, bags, ml, area, micron]);
 
   const label = lang === "bn";
+  const modeLabel =
+    mode === "volume"
+      ? label
+        ? "স্ল্যাব ভলিউম"
+        : "Slab volume"
+      : mode === "bags"
+        ? label
+          ? "সিমেন্ট ব্যাগ"
+          : "Cement bags"
+        : label
+          ? "ইপক্সি কভারেজ"
+          : "Epoxy coverage";
 
   return (
     <div className="grid gap-6 text-ink lg:grid-cols-[220px_1fr]">
-      <div className="flex gap-2 overflow-auto lg:flex-col">
+      <LiveRegion
+        message={`${modeLabel}. ${result.summary}.`}
+        politeness="polite"
+      />
+      <div className="flex gap-2 overflow-auto lg:flex-col" role="tablist" aria-label={label ? "ক্যালকুলেটর মোড" : "Calculator mode"}>
         {(
           [
             ["volume", label ? "স্ল্যাব ভলিউম" : "Slab volume"],
@@ -94,7 +115,26 @@ export function CalculatorSuite() {
           <button
             key={id}
             type="button"
+            role="tab"
+            aria-selected={mode === id}
+            aria-controls={`calculator-panel-${id}`}
+            id={`calculator-tab-${id}`}
+            tabIndex={mode === id ? 0 : -1}
             onClick={() => setMode(id)}
+            onKeyDown={(event) => {
+              const modes: Mode[] = ["volume", "bags", "epoxy"];
+              const current = modes.indexOf(id);
+              let next = current;
+              if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % modes.length;
+              if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (current - 1 + modes.length) % modes.length;
+              if (event.key === "Home") next = 0;
+              if (event.key === "End") next = modes.length - 1;
+              if (next !== current) {
+                event.preventDefault();
+                setMode(modes[next]);
+                document.getElementById(`calculator-tab-${modes[next]}`)?.focus();
+              }
+            }}
             className={cn(
               "min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold lg:rounded-xl lg:text-left",
               mode === id ? "bg-ink text-paper" : "bg-card text-ink ring-1 ring-line",
@@ -104,7 +144,12 @@ export function CalculatorSuite() {
           </button>
         ))}
       </div>
-      <div className="rounded-xl bg-card p-4 text-ink ring-1 ring-line sm:p-6">
+      <div
+        id={`calculator-panel-${mode}`}
+        role="tabpanel"
+        aria-labelledby={`calculator-tab-${mode}`}
+        className="rounded-xl bg-card p-4 text-ink ring-1 ring-line sm:p-6"
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           {mode === "volume" && (
             <>
@@ -127,9 +172,17 @@ export function CalculatorSuite() {
             </>
           )}
         </div>
-        <ul className="mt-6 space-y-2 rounded-lg bg-ink p-4 text-paper">
+        <ul
+          className="mt-6 space-y-2 rounded-lg bg-ink p-4 text-paper"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-label={label ? "হিসাবের ফল" : "Calculation result"}
+        >
           {result.lines.map((line) => (
-            <li key={line} className="text-sm sm:text-base">{line}</li>
+            <li key={line} className="text-sm sm:text-base">
+              {line}
+            </li>
           ))}
         </ul>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -150,8 +203,8 @@ export function CalculatorSuite() {
               trackEvent("calculator_rfq", { mode, litres: Math.round(result.litres) });
               add({
                 sku: "CALC",
-                name: mode === "epoxy" ? "Oxilar Floor EP-400" : "Oxilar Super-100 / admixture",
-                pack: result.litres > 80 ? "drum" : "20L",
+                name: mode === "epoxy" ? "Oxilar system" : "Oxilar Damp Guard / Solid Bond / SB-250",
+                pack: result.litres > 80 ? "200L" : "20L",
                 qty: Math.max(1, Math.ceil(result.litres / (result.litres > 80 ? 200 : 20))),
                 note: result.lines.join(" · "),
               });

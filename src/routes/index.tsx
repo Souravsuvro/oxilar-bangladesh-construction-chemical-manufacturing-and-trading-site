@@ -1,43 +1,47 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { benefits, faqs, gallery, processSteps, products, sourcing, stats } from "@/data/catalog";
+import { benefits, faqs, processSteps, products, sourcing } from "@/data/catalog";
 import { useI18n } from "@/lib/i18n";
 import { CalculatorSuite } from "@/components/calculators/Calculators";
+import { TrustBlocks } from "@/components/home/TrustBlocks";
+import { LiveRegion } from "@/components/a11y/LiveRegion";
+import { WA_DEFAULT, SITE } from "@/lib/site";
+import type { Pack } from "@/data/catalog";
 
 const StrengthChart = lazy(() =>
   import("@/components/home/StrengthChart").then((m) => ({ default: m.StrengthChart })),
 );
 
-const WA =
-  "https://wa.me/8801960198313?text=" +
-  encodeURIComponent("Hello Oxilar — I need dosage advice / RFQ for a project in Bangladesh.");
+const WA = WA_DEFAULT;
+
+const HOME_TITLE =
+  "Construction Chemicals Manufacturer Bangladesh | Oxilar";
+const HOME_DESC =
+  "Independent manufacturer of Damp Guard, Solid Bond & SB-250 for Bangladesh’s climate. 1L–200L site packs. Factory Kalampur, Dhamrai. BUET · CUET · BCSIR referenced. RFQ for engineers and contractors.";
+const HOME_OG = `${SITE.web}/og.jpg`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      {
-        title:
-          "Oxilar Bangladesh | Construction Chemical Manufacturer & Global Raw Material Importer",
-      },
-      {
-        name: "description",
-        content:
-          "Independent manufacturer (est. 6 September 2019) of BUET-referenced construction chemicals: roof waterproofing, concrete admixtures and epoxy flooring. Factory Kalampur, Dhamrai. Built for civil engineers and mega-projects in Bangladesh.",
-      },
+      { title: HOME_TITLE },
+      { name: "description", content: HOME_DESC },
       {
         name: "keywords",
         content:
-          "Construction chemical company in Bangladesh, Best roof waterproofing chemical BD, Concrete admixture manufacturer Dhaka, Epoxy flooring supplier Bangladesh, BUET tested construction chemicals, Salinity damp proofing chemical, Oxilar Super-100 dosage per bag of cement, Oxilar Bangladesh Dhamrai",
+          "Construction chemical company in Bangladesh, Damp Guard, Solid Bond, SB-250, Concrete admixture manufacturer Dhaka, Roof waterproofing chemical BD, BUET referenced, Oxilar Bangladesh Dhamrai",
       },
-      { property: "og:title", content: "Oxilar Bangladesh | Construction Chemicals" },
-      {
-        property: "og:description",
-        content:
-          "Independent manufacturer of BUET-referenced waterproofing, admixtures and epoxy systems. Factory Kalampur, Dhamrai. Global direct importer.",
-      },
+      { property: "og:title", content: HOME_TITLE },
+      { property: "og:description", content: HOME_DESC },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.oxilarbd.com/og.jpg" },
+      { property: "og:url", content: SITE.web },
+      { property: "og:image", content: HOME_OG },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:site_name", content: "Oxilar Bangladesh" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: HOME_TITLE },
+      { name: "twitter:description", content: HOME_DESC },
+      { name: "twitter:image", content: HOME_OG },
     ],
   }),
   component: Home,
@@ -49,9 +53,9 @@ const schema = {
     {
       "@type": ["Organization", "LocalBusiness", "Manufacturer"],
       name: "Oxilar Bangladesh",
-      url: "https://www.oxilarbd.com",
-      email: "oxilarbangladesh@gmail.com",
-      telephone: "+8801960198313",
+      url: SITE.web,
+      email: SITE.email,
+      telephone: SITE.phoneTel,
       foundingDate: "2019-09-06",
       description:
         "Independent manufacturer and global direct importer of construction chemicals, waterproofing systems and industrial raw materials in Bangladesh.",
@@ -65,28 +69,23 @@ const schema = {
       contactPoint: [
         {
           "@type": "ContactPoint",
-          telephone: "+8801960198313",
+          telephone: SITE.phoneTel,
           contactType: "sales",
           areaServed: "BD",
           availableLanguage: ["en", "bn"],
         },
       ],
-      sameAs: ["https://www.oxilarbd.com"],
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faqs.map((f) => ({
-        "@type": "Question",
-        name: f.q.en,
-        acceptedAnswer: { "@type": "Answer", text: f.a.en },
-      })),
+      sameAs: [SITE.web, SITE.facebook],
     },
   ],
 };
 
+const PACK_FILTERS: (Pack | "all")[] = ["all", "1L", "5L", "10L", "20L", "200L"];
+
 function Home() {
-  const { t, tx, lang } = useI18n();
-  const [pack, setPack] = useState<"all" | "4L" | "20L" | "drum">("all");
+  const { tx, lang } = useI18n();
+  const bn = lang === "bn";
+  const [pack, setPack] = useState<Pack | "all">("all");
   const shown = products.filter((p) => pack === "all" || p.packs.includes(pack));
   const [chart, setChart] = useState(false);
   useEffect(() => setChart(true), []);
@@ -94,254 +93,213 @@ function Home() {
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <section className="bg-ink text-paper">
-        <div className="container-site grid items-center gap-8 py-12 lg:grid-cols-2 lg:py-20">
+
+      <section className="relative overflow-hidden bg-[#0F172A] text-paper">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(16,185,129,0.12),_transparent_50%)]" />
+        <div className="container-site relative grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
           <div>
-            <p className="text-sm font-semibold text-amber">{t("sister")}</p>
-            <h1 className="mt-3 max-w-xl text-4xl font-semibold text-paper sm:text-5xl">{t("heroTitle")}</h1>
-            <p className="mt-4 max-w-xl text-base text-paper/80">{t("heroSub")}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link to="/products" className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-semibold text-paper">
-                {t("explore")}
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold tracking-wide text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              {bn ? "বাংলাদেশের জলবায়ুর জন্য ইঞ্জিনিয়ার্ড" : "Engineered for Bangladesh’s climate"}
+            </div>
+            <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight text-paper sm:text-5xl">
+              {bn
+                ? "বাংলাদেশের জন্য কনস্ট্রাকশন কেমিক্যাল — সিভিল ইঞ্জিনিয়ার ও মেগা-প্রকল্প"
+                : "Construction chemicals for Bangladesh — civil engineers and mega-projects"}
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-300">
+              {bn
+                ? "ড্যাম্প গার্ড, সলিড বন্ড ও এসবি-২৫০ — ১ থেকে ২০০ লিটার সাইট প্যাক। কালামপুর প্ল্যান্ট, স্বাধীন প্রস্তুতকারক (২০১৯)।"
+                : "Damp Guard, Solid Bond & SB-250 in 1–200 L site packs. Independent manufacturer since 2019. Factory Kalampur, Dhamrai."}
+            </p>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link
+                to="/products"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-emerald-600 px-6 font-semibold text-white shadow-lg shadow-emerald-900/30 transition hover:bg-emerald-500"
+              >
+                {bn ? "পণ্য দেখুন" : "Explore products"}
               </Link>
-              <Link to="/calculators" className="inline-flex min-h-12 items-center justify-center rounded-full bg-paper px-6 font-semibold text-ink">
-                {t("launchCalc")}
+              <Link
+                to="/calculators"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/20 bg-white/5 px-6 font-semibold text-paper backdrop-blur transition hover:bg-white/10"
+              >
+                {bn ? "ডোজ ক্যালকুলেটর" : "Launch dosage calculator"}
               </Link>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3 text-sm">
-              <a href="tel:+8801960198313" className="inline-flex min-h-12 items-center rounded-full bg-white/10 px-4 font-semibold text-paper hover:bg-white/15">
-                +88 0196-0198313
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              <a
+                href={`tel:${SITE.phoneTel}`}
+                className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-paper hover:bg-white/15"
+              >
+                {SITE.phoneDisplay}
               </a>
-              <a href={WA} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center rounded-full bg-sky px-4 font-semibold text-paper">
+              <a
+                href={WA}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center rounded-full bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-500"
+              >
                 WhatsApp
               </a>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-2 text-xs font-semibold">
-              {["BUET", "CUET", "BCSIR"].map((b) => (
-                <li key={b} className="rounded-full bg-white/10 px-3 py-2">{b}</li>
+
+            <ul className="mt-10 flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide">
+              {["BUET", "CUET", "BCSIR"].map((lab) => (
+                <li
+                  key={lab}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-slate-200"
+                >
+                  <span className="font-mono text-[10px] text-emerald-400">●</span>
+                  {lab}
+                </li>
               ))}
-              <li className="rounded-full bg-white/10 px-3 py-2">Est. 2019</li>
+              <li className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-slate-200">
+                Est. 2019
+              </li>
             </ul>
           </div>
-          <img
-            src="/media/stack.jpg"
-            alt="Oxilar construction chemical packs stacked for site and plant delivery"
-            width={800}
-            height={640}
-            className="aspect-[4/5] w-full rounded-xl object-cover object-center sm:aspect-[5/4]"
-            decoding="async"
-            fetchPriority="high"
-          />
-        </div>
-      </section>
 
-      <section className="border-b border-line bg-card" aria-label="Company stats">
-        <div className="container-site grid grid-cols-2 gap-4 py-8 sm:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.value} className="text-center">
-              <p className="text-2xl font-semibold text-brand sm:text-3xl">{s.value}</p>
-              <p className="mt-1 text-sm text-muted">{tx(s.label)}</p>
+          <div className="relative">
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60 shadow-2xl shadow-black/40 ring-1 ring-white/5">
+              <div className="grid grid-cols-3 gap-px bg-white/5 p-1">
+                {[
+                  { src: "/media/damp-guard-front.jpg", label: bn ? "ড্যাম্প গার্ড" : "Damp Guard", tag: bn ? "হলুদ" : "Yellow" },
+                  { src: "/media/solid-bond-front.jpg", label: bn ? "সলিড বন্ড" : "Solid Bond", tag: bn ? "সবুজ" : "Green" },
+                  { src: "/media/oxilar-green-pail.jpg", label: "SB-250", tag: bn ? "নীল" : "Blue" },
+                ].map((item) => (
+                  <div key={item.label} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-slate-800">
+                    <img
+                      src={item.src}
+                      alt={item.label}
+                      className="h-full w-full object-cover object-center"
+                      loading="eager"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2.5 pt-8">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">{item.tag}</p>
+                      <p className="text-xs font-semibold text-white">{item.label}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-3 text-xs">
+                <span className="font-mono text-slate-400">Chloride-Free · Monsoon-Tested</span>
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 font-semibold text-emerald-300">
+                  Kalampur Blended
+                </span>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-b border-line bg-mist/50" aria-label="Project support">
-        <div className="container-site flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-medium text-ink">
-            {lang === "bn"
-              ? "প্রকল্পের ডোজ, টিডিএস বা ড্রাম সাপ্লাই লাগবে? আজই কল বা হোয়াটসঅ্যাপ করুন।"
-              : "Need dosage, TDS or drum supply for a live site? Call or WhatsApp today."}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <a href="tel:+8801960198313" className="inline-flex min-h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-paper">
-              {lang === "bn" ? "কল" : "Call"}
-            </a>
-            <a href={WA} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-sky px-4 text-sm font-semibold text-paper">
-              WhatsApp
-            </a>
-            <Link to="/calculators" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-paper">
-              {lang === "bn" ? "ক্যালকুলেটর" : "Calculator"}
-            </Link>
           </div>
         </div>
-      </section>
 
-      <section className="container-site py-14" aria-label="Packs and plant gallery">
-        <h2 className="text-3xl font-semibold">{lang === "bn" ? "প্যাক ও প্ল্যান্ট" : "Packs and plant"}</h2>
-        <p className="mt-2 max-w-2xl text-muted">
-          {lang === "bn"
-            ? "পেইল, ড্রাম ও স্ট্যাকড প্যাক — সাইট ও রেডি-মিক্স প্ল্যান্টের জন্য।"
-            : "Pails, drums and stacked packs — ready for site delivery and ready-mix plants."}
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {gallery.map((g) => (
-            <figure key={g.src} className="overflow-hidden rounded-xl bg-card ring-1 ring-line">
-              <img src={g.src} alt={tx(g.caption)} className="h-44 w-full object-cover" loading="lazy" decoding="async" />
-              <figcaption className="p-3 text-sm text-muted">{tx(g.caption)}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section id="sourcing" className="container-site py-14">
-        <h2 className="text-3xl font-semibold">{lang === "bn" ? "কাঁচামালের উৎস" : "Raw material origins"}</h2>
-        <p className="mt-2 max-w-2xl text-muted">
-          {lang === "bn"
-            ? "ইপক্সি, হার্ডেনার, সলভেন্ট ও অ্যাডমিক্সচার ছয়টি ট্রেড হাব থেকে সরাসরি আমদানি।"
-            : "Epoxy, hardener, solvents and admixture bases direct-imported from six trade hubs."}
-        </p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sourcing.map((s) => (
-            <article key={s.code} className="rounded-xl bg-card p-5 ring-1 ring-line">
-              <p className="text-xs font-semibold tracking-widest text-sky">{s.code}</p>
-              <h3 className="mt-1 text-xl font-semibold">{tx(s.country)}</h3>
-              <p className="mt-2 text-sm text-muted">{tx(s.items)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-card py-14">
-        <div className="container-site">
-          <h2 className="text-3xl font-semibold">{lang === "bn" ? "প্যাকেজিংয়ে যা লেখা আছে" : "What the pack promises"}</h2>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {benefits.map((b) => (
-              <article key={b.title.en} className="rounded-xl bg-paper p-5 ring-1 ring-line">
-                <h3 className="text-lg font-semibold">{tx(b.title)}</h3>
-                <p className="mt-2 text-sm text-muted">{tx(b.body)}</p>
-              </article>
+        <div className="border-t border-white/10 bg-black/20 backdrop-blur-sm">
+          <div className="container-site grid grid-cols-2 gap-4 py-5 sm:grid-cols-4">
+            {[
+              { value: "2019", label: bn ? "প্রতিষ্ঠিত" : "Established" },
+              { value: "3", label: bn ? "কোর সিস্টেম" : "Core systems" },
+              { value: "1–200 L", label: bn ? "প্যাক রেঞ্জ" : "Pack range" },
+              { value: "3", label: bn ? "ল্যাব পার্টনার" : "Lab partners" },
+            ].map((kpi) => (
+              <div key={kpi.label} className="text-center sm:text-left">
+                <p className="font-mono text-xl font-semibold text-emerald-400 sm:text-2xl">{kpi.value}</p>
+                <p className="mt-0.5 text-xs font-medium text-slate-400">{kpi.label}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="container-site py-14" aria-label="How we work">
-        <h2 className="text-3xl font-semibold">{lang === "bn" ? "কীভাবে কাজ করি" : "How we work"}</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {processSteps.map((s) => (
-            <article key={s.step} className="rounded-xl bg-card p-5 ring-1 ring-line">
-              <p className="text-xs font-semibold tracking-widest text-brand">{s.step}</p>
-              <h3 className="mt-2 text-lg font-semibold">{tx(s.title)}</h3>
-              <p className="mt-2 text-sm text-muted">{tx(s.body)}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-line bg-mist/40 py-10">
-        <div className="container-site">
-          <h2 className="text-2xl font-semibold">{lang === "bn" ? "সারা দেশে সাপ্লাই" : "Nationwide supply"}</h2>
-          <p className="mt-2 max-w-3xl text-sm text-muted">
-            {lang === "bn"
-              ? "ঢাকা, চট্টগ্রাম, সিলেট, রাজশাহী, খুলনা ও অন্যান্য বিভাগে ডিলার ও প্রকল্প সাপ্লাই। রেডি-মিক্স প্ল্যান্ট ও মেগা-প্রকল্পের জন্য ড্রাম ডেলিভারি।"
-              : "Dealer and project supply across Dhaka, Chattogram, Sylhet, Rajshahi, Khulna and other divisions. Drum delivery for ready-mix plants and mega-projects."}
-          </p>
-          <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
-            {(
-              lang === "bn"
-                ? ["ঢাকা", "চট্টগ্রাম", "সিলেট", "রাজশাহী", "খুলনা", "রংপুর", "বরিশাল", "ময়মনসিংহ"]
-                : ["Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Rangpur", "Barishal", "Mymensingh"]
-            ).map((d) => (
-              <li key={d} className="rounded-full bg-card px-3 py-1.5 ring-1 ring-line">
-                {d}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <TrustBlocks />
 
       <section className="container-site py-14">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <h2 className="text-3xl font-semibold">{lang === "bn" ? "নির্বাচিত পণ্য" : "Featured products"}</h2>
-          <div className="flex gap-2 overflow-auto">
-            {(["all", "4L", "20L", "drum"] as const).map((p) => (
+          <div>
+            <h2 className="text-3xl font-semibold text-ink">{bn ? "নির্বাচিত পণ্য" : "Featured products"}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {bn
+                ? "হলুদ = ড্যাম্প গার্ড · সবুজ = সলিড বন্ড · নীল = এসবি-২৫০"
+                : "Yellow = Damp Guard · Green = Solid Bond · Blue = SB-250"}
+            </p>
+          </div>
+          <div className="flex gap-2 overflow-auto pb-1">
+            {PACK_FILTERS.map((p) => (
               <button
                 key={p}
                 type="button"
+                aria-pressed={pack === p}
                 onClick={() => setPack(p)}
-                className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold ${
-                  pack === p ? "bg-brand text-paper" : "bg-card ring-1 ring-line"
+                className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition ${
+                  pack === p
+                    ? "bg-brand text-paper shadow-sm"
+                    : "border border-line bg-white text-ink hover:border-emerald-300"
                 }`}
               >
-                {p === "all" ? (lang === "bn" ? "সব সাইজ" : "All sizes") : p}
+                {p === "all" ? (bn ? "সব সাইজ" : "All sizes") : p}
               </button>
             ))}
           </div>
         </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {shown.slice(0, 6).map((p) => (
-            <Link key={p.slug} to="/products/$slug" params={{ slug: p.slug }} className="overflow-hidden rounded-xl bg-card ring-1 ring-line">
-              <img src={p.image} alt={tx(p.name)} className="h-44 w-full object-cover" loading="lazy" decoding="async" />
-              <div className="p-4">
-                <p className="text-xs font-semibold text-sky">{p.sku}</p>
-                <h3 className="text-lg font-semibold">{tx(p.name)}</h3>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{tx(p.short)}</p>
+        <LiveRegion
+          message={bn ? `${shown.length}টি পণ্য পাওয়া গেছে` : `${shown.length} product${shown.length === 1 ? "" : "s"} found`}
+        />
+
+        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {shown.map((p) => (
+            <article
+              key={p.slug}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:border-emerald-200 hover:shadow-md"
+            >
+              <Link to="/products/$slug" params={{ slug: p.slug }} className="relative block bg-[#F8FAFC]">
+                <img
+                  src={p.image}
+                  alt={tx(p.name)}
+                  className="h-52 w-full object-contain object-center p-4 transition group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+              </Link>
+              <div className="flex flex-1 flex-col p-5">
+                <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 w-fit">
+                  {p.sku}
+                </span>
+                <Link to="/products/$slug" params={{ slug: p.slug }}>
+                  <h3 className="mt-2 text-xl font-semibold text-ink hover:text-emerald-700">{tx(p.name)}</h3>
+                </Link>
+                <p className="mt-1 flex-1 text-sm text-muted">{tx(p.short)}</p>
+                <Link
+                  to="/products/$slug"
+                  params={{ slug: p.slug }}
+                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-semibold text-paper"
+                >
+                  {bn ? "বিস্তারিত" : "Details"}
+                </Link>
               </div>
-            </Link>
+            </article>
           ))}
         </div>
-        <div className="mt-6">
-          <Link to="/products" className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 font-semibold text-paper">
-            {lang === "bn" ? "সব পণ্য দেখুন" : "View all products"}
-          </Link>
-        </div>
       </section>
 
-      <section className="bg-ink py-14 text-paper">
+      <section className="border-y border-line bg-[#F8FAFC] py-14">
         <div className="container-site">
-          <h2 className="text-3xl font-semibold text-paper">{lang === "bn" ? "সাইট অনুমান" : "Site estimate"}</h2>
-          <p className="mt-2 mb-6 max-w-2xl text-paper/70">
-            {lang === "bn"
-              ? "স্ল্যাব, ব্যাগ বা ইপক্সি — ফলাফল প্রিন্ট করুন বা আরএফকিউতে নিন। ট্রায়াল মিক্স ও টিডিএস দিয়ে নিশ্চিত করুন।"
-              : "Slab, bags or epoxy — print the result or drop it into the RFQ. Always confirm with a trial mix and the current TDS."}
+          <h2 className="text-3xl font-semibold text-ink">{bn ? "সাইট এস্টিমেট" : "Site estimate"}</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted">
+            {bn
+              ? "ডোজ ক্যালকুলেটর — ট্রায়াল মিক্স ও টিডিএস দিয়ে নিশ্চিত করুন।"
+              : "Dosage calculator — always confirm with trial mix and current TDS."}
           </p>
-          <CalculatorSuite />
-        </div>
-      </section>
-
-      <section className="container-site py-14">
-        <h2 className="text-3xl font-semibold">{lang === "bn" ? "ল্যাব তুলনা (রেফারেন্স)" : "Lab comparison (reference)"}</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          {lang === "bn"
-            ? "চিত্রটি প্রকাশিত সারাংশের ধরন দেখায়, স্বতন্ত্র সার্টিফিকেটের বদলে নয়। শিট /resources এ।"
-            : "The chart shows the shape of a published summary, not a substitute for the certificate. Sheets live under TDS / Lab."}
-        </p>
-        <div className="mt-6 h-72 rounded-xl bg-card p-3 ring-1 ring-line">
-          {chart && (
-            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-muted">Loading chart…</div>}>
-              <StrengthChart />
-            </Suspense>
-          )}
-        </div>
-        <p className="mt-3 text-sm">
-          <Link to="/resources" className="font-semibold text-brand hover:underline">
-            {lang === "bn" ? "টিডিএস, এসডিএস ও ল্যাব শিট দেখুন →" : "View TDS, SDS and lab sheets →"}
-          </Link>
-        </p>
-      </section>
-
-      <section className="container-site pb-4">
-        <div className="rounded-xl bg-brand px-6 py-8 text-paper sm:flex sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold text-paper">{lang === "bn" ? "ডিলার ও প্রকল্প সরবরাহ" : "Dealers and project supply"}</h2>
-            <p className="mt-2 max-w-xl text-sm text-paper/85">
-              {lang === "bn" ? "হার্ডওয়্যার স্টকিস্ট ও মেগা-প্রকল্পের জন্য আলাদা ফর্ম।" : "Separate forms for hardware stockists and mega-project procurement."}
-            </p>
+          <div className="mt-6">
+            <CalculatorSuite />
           </div>
-          <Link to="/b2b-portal" className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-paper px-6 font-semibold text-brand-deep sm:mt-0">
-            {t("b2b")}
-          </Link>
         </div>
       </section>
 
       <section className="container-site py-14">
-        <h2 className="text-3xl font-semibold">{lang === "bn" ? "প্রশ্ন" : "Questions"}</h2>
-        <div className="mt-6 grid gap-3 lg:grid-cols-3">
+        <h2 className="text-3xl font-semibold text-ink">{bn ? "প্রায়ই জিজ্ঞাসিত" : "FAQ"}</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
           {faqs.map((f) => (
-            <article key={f.q.en} className="rounded-xl bg-card p-5 ring-1 ring-line">
-              <h3 className="font-semibold">{tx(f.q)}</h3>
-              <p className="mt-2 text-sm text-muted">{tx(f.a)}</p>
+            <article key={f.q.en} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+              <h3 className="font-semibold text-ink">{tx(f.q)}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{tx(f.a)}</p>
             </article>
           ))}
         </div>

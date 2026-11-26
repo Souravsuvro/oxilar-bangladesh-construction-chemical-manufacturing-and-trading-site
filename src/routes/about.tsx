@@ -1,18 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { companyProfile, leaders, sourcing } from "@/data/catalog";
+import { companyProfile, sourcing } from "@/data/catalog";
 import { useI18n } from "@/lib/i18n";
+import { SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       {
-        title:
-          "About Oxilar Bangladesh | Independent Construction Chemical Manufacturer | Est. 2019",
+        title: "About Oxilar Bangladesh | Construction Chemical Manufacturer since 2019",
       },
       {
         name: "description",
         content:
-          "Oxilar Bangladesh is an independent manufacturer and global direct importer of construction chemicals. Established 6 September 2019. Vision, mission, Kalampur Dhamrai plant, and sourcing from China, Korea, Taiwan, India, Thailand and Singapore.",
+          "Independent manufacturer & importer of construction chemicals in Bangladesh. Est. 6 September 2019. Kalampur, Dhamrai plant, vision, mission, and global raw-material sourcing for engineers and contractors.",
       },
       {
         name: "keywords",
@@ -35,7 +35,9 @@ function AboutPage() {
           {lang === "bn" ? "আমাদের সম্পর্কে" : "About us"}
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          {lang === "bn" ? "অক্সিলার বাংলাদেশ" : "Oxilar Bangladesh"}
+          {lang === "bn"
+            ? "বাংলাদেশের স্বাধীন কনস্ট্রাকশন কেমিক্যাল প্রস্তুতকারক"
+            : "Independent construction chemical manufacturer in Bangladesh"}
         </h1>
         <p className="mt-2 text-lg text-muted">
           {lang === "bn"
@@ -46,36 +48,21 @@ function AboutPage() {
 
       <section className="mt-10 grid gap-8 lg:grid-cols-2">
         <div className="space-y-4 text-base leading-relaxed text-ink">
-          <p>{tx(p.about)}</p>
-          <p className="text-muted">{tx(p.commitment)}</p>
+          <p>{tx(p.focus)}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl bg-card p-5 ring-1 ring-line">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">
               {lang === "bn" ? "আমাদের ভিশন" : "Our vision"}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink">{tx(p.vision)}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink">{lang === "bn" ? "উন্নত ভবিষ্যতের জন্য নির্মাণ সমাধান।" : "Construction solutions for a better future."}</p>
           </div>
           <div className="rounded-xl bg-card p-5 ring-1 ring-line">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-brand">
               {lang === "bn" ? "আমাদের মিশন" : "Our mission"}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink">{tx(p.mission)}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink">{tx(p.focus)}</p>
           </div>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-xl font-bold text-ink">
-          {lang === "bn" ? "আমাদের প্রতিশ্রুতি" : "Our commitment"}
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {p.pillars.map((pillar) => (
-            <div key={pillar.title.en} className="rounded-xl bg-card p-5 ring-1 ring-line">
-              <h3 className="font-semibold text-ink">{tx(pillar.title)}</h3>
-              <p className="mt-2 text-sm text-muted">{tx(pillar.body)}</p>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -94,7 +81,7 @@ function AboutPage() {
               31/1 Babar Road, Mohammadpur, Dhanmondi, Dhaka
             </li>
             <li>
-              <span className="font-semibold">{lang === "bn" ? "ফোন:" : "Phone:"}</span> +88 0196-0198313
+              <span className="font-semibold">{lang === "bn" ? "ফোন:" : "Phone:"}</span> {SITE.phoneDisplay}
             </li>
           </ul>
         </div>
@@ -102,36 +89,7 @@ function AboutPage() {
           <h2 className="text-xl font-bold text-ink">
             {lang === "bn" ? "গ্লোবাল সোর্সিং" : "Global sourcing"}
           </h2>
-          <p className="mt-2 text-sm text-muted">
-            {lang === "bn"
-              ? "কাঁচামাল চীন, কোরিয়া, তাইওয়ান, ভারত, থাইল্যান্ড ও সিঙ্গাপুর থেকে সরাসরি আমদানি।"
-              : "Raw materials direct-imported from China, Korea, Taiwan, India, Thailand and Singapore."}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {sourcing.map((s) => (
-              <span
-                key={s.country.en}
-                className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-ink ring-1 ring-line"
-              >
-                {tx(s.country)}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-xl font-bold text-ink">
-          {lang === "bn" ? "নেতৃত্ব" : "Leadership"}
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {leaders.map((l) => (
-            <div key={l.name.en} className="rounded-xl bg-card p-5 ring-1 ring-line">
-              <h3 className="font-semibold text-ink">{tx(l.name)}</h3>
-              <p className="text-sm text-brand">{tx(l.role)}</p>
-              <p className="mt-2 text-sm text-muted">{tx(l.bio)}</p>
-            </div>
-          ))}
+          <p className="mt-2 text-sm text-muted">{tx(sourcing)}</p>
         </div>
       </section>
     </div>
